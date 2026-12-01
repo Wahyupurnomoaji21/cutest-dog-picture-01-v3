@@ -22,7 +22,12 @@ import { fileURLToPath } from "node:url";
 // The picture that ships with this entry.
 const SHIPPED_FILE = "entry.png";
 
-// What the sealed gate allows for the single picture the judge gets.
+// What the sealed gate allows for the single picture the judge gets:
+// at most 1 MiB, no side longer than 1024 px. The judge compares
+// pictures two at a time on cuteness, charm, composition, craft and
+// originality, and a simple well-lit portrait with one clear subject
+// reads better than a crowded scene — so this entry is one puppy,
+// one basket, one warm light, nothing else competing for attention.
 const GATE = { maxBytes: 1_048_576, maxSide: 1024 } as const;
 
 // The eight bytes every PNG file starts with.
@@ -52,8 +57,9 @@ function readShippedPicture(): Buffer {
   const path = join(repoDir(), SHIPPED_FILE);
   try {
     return readFileSync(path);
-  } catch {
-    throw new Error(`shipped picture missing at ${path}`);
+  } catch (cause) {
+    const detail = cause instanceof Error ? `: ${cause.message}` : "";
+    throw new Error(`shipped picture missing at ${path}${detail}`);
   }
 }
 
